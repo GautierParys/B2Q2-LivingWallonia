@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "@barba/core": "^2.10.3",
+    "@rive-app/webgl2": "^2.37.4"
+  }
+}
