@@ -1,20 +1,16 @@
-/* ==========================================================================
-   CONFIGURATION DES VARIABLES ET RESET
-   ========================================================================== */
-
 :root {
-    --Blanke-White-Living: #FFFAFA;
-    --Noer-Dark-10-Living: #FBFBFB;
-    --Noer-Dark-20-Living: #A6A6A6;
-    --Rodje-Red-100-Living: #EB0A0A;
+    /* --- Variables de structure fluides (Grille adaptative) --- */
+    --col-width: calc(100vw / 24);
+    --row-height: calc(100vw / 24 * (128 / 72));
 }
 
 body {
     background: var(--Blanke-White-Living);
+    color: var(--text-color);
 }
 
 /* ==========================================================================
-   ANIMATIONS DE TRANSITION (FADE)
+   ANIMATIONS DE SORTIE / TRANSITION
    ========================================================================== */
 
 .fadeOut {
@@ -28,158 +24,253 @@ body {
 
     100% {
         translate: 0 10vh;
-        scale: 0.9;
         opacity: 0;
     }
 }
 
-.blurOut {
-    animation: blurOut .6s cubic-bezier(0.61, 1, 0.87, 1) forwards;
+.fadeIn {
+    animation: fadeOut .6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-@keyframes blurOut {
-    to {
-        filter: blur(25px);
+@keyframes fadeIn {
+    50% {
+        translate: 0 10vh;
         opacity: 0;
     }
-}
 
-/* ==========================================================================
-   NAVIGATION
-   ========================================================================== */
-
-nav {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 80;
-
-    /* Nav cachée pas défaut */
-    display: none;
-
-    justify-content: space-between;
-    align-items: center;
-
-    height: calc(100vw / 24 * (128 / 72));
-    padding: 0 calc(100vw / 24);
-    padding-bottom: 1px;
-
-    background: var(--Blanke-White-Living);
-    transition: 1s linear(0, 0.029 0.8%, 0.13 1.8%, 0.908 7.2%, 1.051 9.1%, 1.112 11.2%, 1.116 12.2%, 1.106 13.4%, 1.007 19.5%, 0.987 23.1%, 1.001 35%, 1);
-
-    ul {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        gap: calc(100vw / 24);
+    100% {
+        translate: 0 10vh;
     }
 }
 
-nav::after {
-    content: "";
-    position: absolute;
-    top: calc(100% - 1px);
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: var(--Noer-Dark-20-Living);
+/* ==========================================================================
+   CYCLE DE VIE DES PERSONNAGES (ABSENCE)
+   ========================================================================== */
+
+/* 1. Transition fluide pour le canvas */
+.grid__card canvas {
+    transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1), transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity: 1;
+}
+
+/* 2. État Absent : Disparition du canvas */
+.grid__card.is-absent canvas {
+    opacity: 0 !important;
+    transform: translateY(20px) scale(0.95);
+    pointer-events: none;
+}
+
+/* 3. Désactivation des interactions sur les liens */
+.grid__card.is-absent .card__look-closer,
+.grid__card.is-absent .card__learn-more {
+    pointer-events: none;
+}
+
+/* 4. Transformation du texte en symbole (Cercle + Point) */
+.grid__card.is-absent .card__look-closer p,
+.grid__card.is-absent .card__learn-more {
+    color: transparent;
+    position: relative;
+    text-decoration: none;
 }
 
 /* ==========================================================================
-   EN-TÊTE (HEADER)
+   ÉCRAN D'INTRODUCTION (INTRO)
    ========================================================================== */
-
 .intro {
     position: fixed;
     top: 0;
     left: 0;
+    z-index: 100;
     width: 100vw;
     height: 100vh;
-    z-index: 100;
-
     gap: 1px;
-
     background: var(--Blanke-White-Living);
-
-    display: grid;
+    display: flex;
     grid-template-columns: repeat(24, 1fr);
     grid-template-rows: repeat(15, 1fr);
 
-    .intro__title--container {
-        grid-column: 2 / -2;
-        grid-row: 6 / 9;
+    .intro__button {
+        color: var(--Rodje-Red-100-Living);
+    }
+
+    .intro__forcing {
+        position: absolute;
+        width: 100vw;
+        height: 100vh;
+        z-index: 1;
+        background: var(--Blanke-White-Living);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 5vh;
 
         img {
-            width: 100%;
+            max-width: 25vw;
         }
     }
 
-    .intro__button {
-        grid-column: 8 / -8;
-        grid-row: 11 / span 1;
+    .canvas-intro-container {
+        position: absolute;
+        width: 100vw;
+        height: 100vh;
+        z-index: 0;
 
-        background: none;
-        border-radius: 0;
-        font-weight: 400;
-        letter-spacing: 5%;
-        color: var(--Rodje-Red-100-Living);
-        border: solid 1px var(--Rodje-Red-100-Living);
+        #canvasIntro {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+        }
     }
 }
 
-/*.header-title::after {
-    content: "";
-    position: absolute;
-    top: calc(100% - 1px);
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: var(--Noer-Dark-20-Living);
-}*/
-
 /* ==========================================================================
-   STRUCTURE DE LA GRILLE (LAYOUT)
+   STRUCTURE GÉNÉRALE ET CONTENEUR DE GRILLE (LAYOUT)
    ========================================================================== */
 
 main {
     position: relative;
-    clip-path: rect(0 100% 100% 0);
     min-height: 100vh;
+    clip-path: rect(0 100% 100% 0);
 }
 
 .content-grid-gutter--container {
-    display: none;
+    display: flex;
     justify-content: space-between;
     width: 100vw;
     z-index: 60;
     background: var(--Noer-Dark-20-Living);
 }
 
+/* --- Gouttière latérale fixe (Indicateurs et Molette) --- */
 .gutter--right {
     position: sticky;
     top: 0;
     flex-shrink: 0;
-    width: calc(100vw / 24);
+    width: var(--col-width);
     height: 100vh;
+    padding: 2vh 0 6vh 0;
+    box-sizing: border-box;
     background: var(--Blanke-White-Living);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
 }
 
-.canvas-grid {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    pointer-events: none;
-    z-index: 70;
+.gutter__time-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5vh;
+    z-index: 2;
+}
 
-    display: none;
-    gap: 1px;
-    width: calc(100vw - (100vw / 24) - 1px);
-    grid-template-columns: repeat(23, 1fr);
-    grid-template-rows: repeat(auto-fill, calc(100vw / 24 * (128 / 72)));
-    grid-auto-rows: calc(100vw / 24 * (128 / 72));
+.gutter__clock {
+    width: calc(var(--col-width) * 0.55);
+    height: calc(var(--col-width) * 0.55);
+    border-radius: 50%;
+    border: 1px solid var(--Rodje-Red-100-Living);
+    background: conic-gradient(var(--Rodje-Red-100-Living) 0deg 60deg, transparent 60deg 360deg);
+}
+
+.gutter__time {
+    text-align: center;
+    max-width: 4ch;
+    color: var(--text-color);
+}
+
+.gutter__text-container {
+    display: flex;
+    align-items: center;
+    gap: 5vh;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    color: var(--text-color);
+    z-index: 2;
+}
+
+.gutter__text-container span:nth-child(3) {
+    color: var(--Rodje-Red-100-Living);
+}
+
+.gutter__scroll-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5vh;
+    width: 100%;
+    z-index: 2;
+}
+
+.gutter__dots-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1vh;
+    margin: 1vh 0;
+}
+
+.gutter__dot {
+    position: relative;
+    width: 2px;
+    height: 2px;
+    border-radius: 50%;
+    background-color: var(--text-color);
+    transition: height 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: all;
+}
+
+/* Zone réactive étendue pour faciliter le clic */
+.gutter__dot::after {
+    content: '';
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    bottom: -10px;
+    left: -10px;
+}
+
+.gutter__dot.active {
+    height: 4vh;
+    border-radius: 0;
+    background-color: var(--text-color);
+}
+
+.gutter__scroll-arrow {
+    width: calc(var(--col-width) * 0.35);
+    height: calc(var(--col-width) * 0.35);
+    color: var(--text-color);
+    pointer-events: all;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.3s;
+}
+
+.gutter__scroll-arrow svg {
+    width: 100%;
+    height: 100%;
+}
+
+.gutter__scroll-arrow.disable {
+    opacity: 0.2;
+    pointer-events: none;
+}
+
+.is-animating {
+    transition: all 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* --- Conteneur global de transition --- */
+.transition-canvas {
+    position: fixed;
+    z-index: 90;
+    pointer-events: none;
+    opacity: 0;
 
     canvas {
         width: 100%;
@@ -188,60 +279,14 @@ main {
     }
 }
 
-.canvas--1 {
-    grid-row: 6 / 10;
-    grid-column: 11 / 16;
-}
-.canvas--2 {
-    grid-row: 13 / 17;
-    grid-column: 2 / 10;
-}
-.canvas--3 {
-    grid-row: 16 / 20;
-    grid-column: 19 / 24;
-}
-.canvas--4 {
-    grid-row: 23 / 27;
-    grid-column: 2 / 6;
-}
-.canvas--5 {
-    grid-row: 26 / 30;
-    grid-column: 14 / 20;
-}
-.canvas--6 {
-    grid-row: 33 / 37;
-    grid-column: 2 / 7;
-}
-.canvas--7 {
-    grid-row: 37 / 41;
-    grid-column: 11 / 18;
-}
-.canvas--8 {
-    grid-row: 46 / 50;
-    grid-column: 11 / 24;
-}
-.canvas--9 {
-    grid-row: 50 / 59;
-    grid-column: 1 / 11;
-}
-.canvas--10 {
-    grid-row: 55 / 59;
-    grid-column: 19 / 24;
-}
-.canvas--11 {
-    grid-row: 60 / 64;
-    grid-column: 11 / 19;
-}
-
+/* --- Grille principale d'affichage --- */
 .content-grid {
     display: grid;
     grid-template-columns: repeat(23, 1fr);
-    grid-template-rows: repeat(auto-fill, calc(100vw / 24 * (128 / 72)));
-    grid-auto-rows: calc(100vw / 24 * (128 / 72));
+    grid-auto-rows: var(--row-height);
     gap: 1px;
     position: relative;
-
-    width: calc(100vw - (100vw / 24) - 1px);
+    width: calc(100vw - var(--col-width) - 1px);
     min-width: 0;
     min-height: 100vh;
     margin-left: 0;
@@ -249,7 +294,7 @@ main {
 }
 
 /* ==========================================================================
-   COMPOSANTS DE SECTION (GRID ELEMENTS)
+   COMPOSANTS STANDARDS DU DESIGN SYSTEM
    ========================================================================== */
 
 .grid__section {
@@ -264,14 +309,13 @@ main {
 
     .grid__title {
         display: flex;
+        align-items: end;
         background: var(--Blanke-White-Living);
         color: var(--Rodje-Red-100-Living);
 
         h2 {
-            line-height: 1;
-            align-self: last baseline;
-            translate: calc(100vw / 24) 0;
-            transform: translate(-0.07em, 0.202em);
+            text-box-trim: trim-both;
+            text-box-edge: text alphabetic;
         }
     }
 
@@ -281,9 +325,6 @@ main {
         align-items: center;
         background: var(--Blanke-White-Living);
         color: var(--Rodje-Red-100-Living);
-
-        font-size: calc(100vw / 64.2857142857);
-        line-height: 130%;
     }
 
     .grid__level-description {
@@ -296,26 +337,41 @@ main {
     }
 }
 
-/* ==========================================================================
-   CARTES (GRID CARDS)
-   ========================================================================== */
-
 .grid__card {
     display: grid;
     grid-template-columns: subgrid;
     grid-template-rows: subgrid;
 
     .card__image {
-        display: block;
+        position: relative;
+        overflow: visible;
+        display: flex;
+        justify-content: center;
         width: 100%;
         height: 100%;
-        overflow: hidden;
+        background: var(--Blanke-White-Living);
 
-        img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: center;
+        .card__parallax-mask {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            z-index: 0;
+
+            img.parallax-img {
+                position: absolute;
+                top: -5%;
+                left: -5%;
+                width: 110%;
+                height: 110%;
+                object-fit: cover;
+                will-change: transform;
+            }
+        }
+
+        canvas {
+            position: absolute;
+            z-index: 10;
+            pointer-events: all;
         }
     }
 
@@ -330,10 +386,15 @@ main {
             display: flex;
             justify-content: space-between;
             align-items: baseline;
+
+            h5 {
+                color: var(--Rodje-Red-100-Living);
+            }
         }
 
         .card__learn-more {
             text-decoration: underline;
+            color: var(--Rodje-Red-100-Living);
         }
     }
 
@@ -342,11 +403,12 @@ main {
         justify-content: center;
         align-items: center;
         background: var(--Noer-Dark-10-Living);
+        color: var(--Rodje-Red-100-Living);
     }
 }
 
 /* ==========================================================================
-   LAYOUTS SPÉCIFIQUES (N-TH TYPE SECTIONS)
+   LAYOUTS SPECIFIQUES (N-TH TYPE SECTIONS)
    ========================================================================== */
 
 /* --- SECTION 1 --- */
@@ -388,6 +450,10 @@ main {
     .grid__title {
         grid-column: 1 / -1;
         grid-row: 1 / 3;
+
+        h2 {
+            translate: calc(var(--col-width)) 0;
+        }
     }
 
     .grid__level-infos {
@@ -407,6 +473,15 @@ main {
         .card__image {
             grid-column: 1 / 6;
             grid-row: 1 / -1;
+            background-color: var(--Blanke-White-Living);
+
+            canvas {
+                top: calc(-2 * var(--row-height) - 2px);
+                left: 0;
+                width: calc(13 * var(--col-width) + 12px);
+                height: calc(8 * var(--row-height) + 7px);
+                pointer-events: none;
+            }
         }
 
         .card__infos {
@@ -465,6 +540,10 @@ main {
     .grid__title {
         grid-column: 1 / 16;
         grid-row: 1 / 3;
+
+        h2 {
+            translate: calc(var(--col-width)) 0;
+        }
     }
 
     .grid__level-infos {
@@ -484,6 +563,13 @@ main {
         .card__image {
             grid-column: 1 / -1;
             grid-row: 1 / 5;
+
+            canvas {
+                top: calc(-2 * var(--row-height) - 2px);
+                left: 0;
+                width: 100%;
+                height: calc(6 * var(--row-height) + 5px);
+            }
         }
 
         .card__infos {
@@ -505,8 +591,11 @@ main {
             grid-column: 5 / -1;
             grid-row: 1 / -1;
 
-            img {
-                height: 100%;
+            canvas {
+                top: calc(-2 * var(--row-height) - 2px);
+                left: 0;
+                width: 100%;
+                height: calc(6 * var(--row-height) + 5px);
             }
         }
 
@@ -598,7 +687,7 @@ main {
         grid-row: 1 / 3;
 
         h2 {
-            translate: calc((100vw / 24) * 2) 0;
+            translate: calc(var(--col-width) * 2) 0;
         }
     }
 
@@ -619,6 +708,13 @@ main {
         .card__image {
             grid-column: 1 / 5;
             grid-row: 1 / -1;
+
+            canvas {
+                top: calc(-1 * var(--row-height) - 1px);
+                left: calc(-1 * var(--col-width) - 1px);
+                width: calc(5 * var(--col-width) + 4px);
+                height: calc(5 * var(--row-height) + 4px);
+            }
         }
 
         .card__infos {
@@ -640,8 +736,11 @@ main {
             grid-column: 1 / 7;
             grid-row: 1 / -1;
 
-            img {
-                height: 100%;
+            canvas {
+                top: calc(-2 * var(--row-height) - 2px);
+                left: calc(-1 * var(--col-width) - 1px);
+                width: calc(7 * var(--col-width) + 6px);
+                height: calc(6 * var(--row-height) + 5px);
             }
         }
 
@@ -723,7 +822,7 @@ main {
         grid-row: 1 / 3;
 
         h2 {
-            translate: calc(100vw / 24) 0;
+            translate: var(--col-width) 0;
         }
     }
 
@@ -744,6 +843,13 @@ main {
         .card__image {
             grid-column: 1 / 6;
             grid-row: 1 / -1;
+
+            canvas {
+                top: calc(-1 * var(--row-height) - 1px);
+                left: 0;
+                width: 100%;
+                height: calc(5 * var(--row-height) + 4px);
+            }
         }
 
         .card__infos {
@@ -764,6 +870,13 @@ main {
         .card__image {
             grid-column: 1 / 8;
             grid-row: 1 / -1;
+
+            canvas {
+                top: calc(-2 * var(--row-height) - 2px);
+                left: calc(-1 * var(--col-width) - 1px);
+                width: calc(8 * var(--col-width) + 7px);
+                height: calc(6 * var(--row-height) + 5px);
+            }
         }
 
         .card__infos {
@@ -839,7 +952,7 @@ main {
         grid-row: 1 / 3;
 
         h2 {
-            translate: calc((100vw / 24) * 4) 0;
+            translate: calc(var(--col-width) * 4) 0;
         }
     }
 
@@ -860,6 +973,14 @@ main {
         .card__image {
             grid-column: 1 / -1;
             grid-row: 5 / -1;
+            background-color: var(--Blanke-White-Living);
+
+            canvas {
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+            }
         }
 
         .card__infos {
@@ -875,6 +996,14 @@ main {
         .card__image {
             grid-column: 1 / -1;
             grid-row: 1 / 5;
+            background-color: var(--Blanke-White-Living);
+
+            canvas {
+                top: calc(-3 * var(--row-height) - 3px);
+                left: calc(-2 * var(--col-width) - 2px);
+                width: calc(12 * var(--col-width) + 11px);
+                height: calc(7 * var(--row-height) + 6px);
+            }
         }
 
         .card__infos {
@@ -890,6 +1019,13 @@ main {
         .card__image {
             grid-column: -6 / -1;
             grid-row: 1 / -1;
+
+            canvas {
+                top: calc(-2 * var(--row-height) - 2px);
+                left: calc(-1 * var(--col-width) - 1px);
+                width: calc(6 * var(--col-width) + 5px);
+                height: calc(6 * var(--row-height) + 5px);
+            }
         }
 
         .card__infos {
@@ -905,6 +1041,13 @@ main {
         .card__image {
             grid-column: 11 / -1;
             grid-row: 1 / -1;
+
+            canvas {
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+            }
         }
 
         .card__infos {
@@ -914,13 +1057,135 @@ main {
     }
 }
 
-/* ==========================================================================
-   PIED DE PAGE (FOOTER)
-   ========================================================================== */
-
 .footer-image {
-    display: none;
-
     width: 100vw;
     height: auto;
+}
+
+/* ==========================================================================
+   MEDIA QUERIES (RESPONSIVE RETRAIT DES GRILLES SUR MOBILE)
+   ========================================================================== */
+
+@media (max-width: 768px) {
+    * {
+        cursor: initial;
+    }
+
+    .intro {
+        display: none !important;
+    }
+
+    .content-grid-gutter--container {
+        background-color: var(--Blanke-White-Living);
+    }
+
+    /* Linéarisation complète du layout */
+    .content-grid {
+        display: flex;
+        flex-direction: column;
+        grid-template-columns: 1fr;
+        grid-auto-rows: min-content;
+        gap: 1px;
+        width: 90%;
+        margin: auto;
+    }
+
+    .gutter--right {
+        display: none;
+    }
+
+    .grid__section {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+
+        .grid__title {
+            padding: 4.5rem 1rem 2rem;
+
+            h2 {
+                translate: 0 0 !important;
+            }
+        }
+
+        .grid__level-infos {
+            padding: 1.5rem 1rem;
+            justify-content: space-between;
+
+            h3 {
+                font-family: var(--font-general);
+                font-size: clamp(14px, calc(100vw / (var(--vw-ref) / 16)), 24px);
+                line-height: 1.5;
+            }
+        }
+
+        .grid__level-description {
+            padding: 3rem 1rem;
+        }
+    }
+
+    .grid__card {
+        display: flex;
+        flex-direction: column;
+
+        .card__image {
+            padding-top: 2rem;
+            height: 100vw;
+
+            canvas {
+                top: auto !important;
+                bottom: 0 !important;
+                left: 50% !important;
+                width: auto !important;
+                height: 120% !important;
+                transform: translateX(-50%) !important;
+            }
+        }
+
+        .card__infos {
+            justify-content: left;
+            padding: 1.5rem 1rem 1rem;
+            background: var(--Blanke-White-Living);
+
+            h5 {
+                width: 50%;
+            }
+
+            p {
+                display: none;
+            }
+
+            /* Masquage des longs paragraphes sur mobile */
+        }
+
+        .card__look-closer {
+            justify-content: left;
+            padding: 1rem 1rem 1.5rem;
+            background: var(--Blanke-White-Living);
+
+            p {
+                font-weight: 800;
+                text-decoration: underline;
+                color: var(--Rodje-Red-100-Living);
+                letter-spacing: 5%;
+            }
+        }
+
+        .card__learn-more {
+            font-weight: 800;
+            text-decoration: underline;
+            color: var(--Rodje-Red-100-Living);
+            letter-spacing: 5%;
+            padding: 2rem 0 2.5rem;
+        }
+    }
+
+    .grid__fill {
+        display: none;
+        /* Nettoyage des blocs vides structurels de la grille 23 col */
+    }
+
+    .grid__section:nth-of-type(1) .grid__card--1 .card__image canvas {
+        left: -5vw !important;
+        transform: none !important;
+    }
 }

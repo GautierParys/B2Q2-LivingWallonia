@@ -2,28 +2,58 @@
 
 import * as rive from "@rive-app/webgl2";
 
-let riveInstances = [];
+/**
+ * GESTION GLOBALE DES ANIMATIONS RIVE
+ * Ce script orchestre le chargement, l'instanciation, la transition de page 
+ * et l'observation dynamique des scènes Rive (index et détail).
+ */
 
+// --- Variables d'état globales ---
+let riveInstances = [];
+let introRive;
+let sharedRiveFile = null;
+
+// Layout par défaut pour les personnages
+const defaultLayout = new rive.Layout({
+    fit: rive.Fit.FitHeight,
+    alignment: rive.Alignment.BottomCenter
+});
+
+// Options de l'IntersectionObserver pour optimiser le rendu (pause si hors vue)
+const options = {
+    root: null,
+    rootMargin: "100px",
+    scrollMargin: "0px",
+    threshold: 0.0,
+};
+
+/**
+ * Charge un fichier .riv de manière asynchrone
+ */
 async function getRiveFile(src) {
     const file = new rive.RiveFile({ src: src });
     await file.init();
     return file;
 }
 
-const layout = new rive.Layout({
-  fit: rive.Fit.FitHeight,
-  alignment: rive.Alignment.BottomCenter
-});
-
-function createRiveInstance(loadedFile, canvasId, artboardName) {
+/**
+ * Crée et enregistre une instance Rive spécifique à un canvas
+ */
+function createRiveInstance(loadedFile, canvasId, layout) {
     const canvas = document.getElementById(canvasId);
+    if (!canvas) {
+        console.warn(`Rive: Le canvas avec l'ID "${canvasId}" est introuvable.`);
+        return;
+    }
+
+    const artboard = canvas.dataset.character;
 
     const instance = new rive.Rive({
         riveFile: loadedFile,
         canvas: canvas,
-        artboard: artboardName,
+        artboard: `FDW_${artboard}_Character`,
         stateMachines: "IdleHover",
-        autoplay: false,
+        autoplay: true,
         layout: layout,
         useOffscreenRenderer: true,
         onLoad: () => {
@@ -37,60 +67,63 @@ function createRiveInstance(loadedFile, canvasId, artboardName) {
     riveInstances.push(instance);
 }
 
-const options = {
-    root: null,
-    rootMargin: "200px",
-    scrollMargin: "0px",
-    threshold: 0.0,
-};
-
-const callback = (entries, observer) => {
-    entries.forEach((entry) => {
-        // Each entry describes an intersection change for one observed
-        // target element:
-        //   entry.boundingClientRect
-        //   entry.intersectionRatio
-        //   entry.intersectionRect
-        //   entry.isIntersecting
-        //   entry.rootBounds
-        //   entry.target
-        //   entry.time
-        //Ces commentaires viennent de MDN
-
-        const canvas = entry.target.dataset.canvas - 1;
-
-        if (entry.isIntersecting) {
-            console.log(`canvas ${canvas + 1} mis en play`);
-            riveInstances[canvas].play();
-        } else {
-            console.log(`canvas ${canvas + 1} mis en pause`);
-            riveInstances[canvas].pause();
+/**
+ * Callback de l'Observer : pause/play des instances selon la visibilité
+ */
+const callback = (entries) => {
+    for (const entry of entries) {
+        const canvasIndex = entry.target.dataset.nb - 1;
+        if (riveInstances[canvasIndex]) {
+            entry.isIntersecting ? riveInstances[canvasIndex].play() : riveInstances[canvasIndex].pause();
         }
-    });
+    }
 };
 
 const observer = new IntersectionObserver(callback, options);
 
-const targets = document.querySelectorAll('canvas');
-
-async function startRive() {
+/**
+ * Initialisation de la page d'accueil (Index) : Intro + Grille de personnages
+ */
+async function startRiveIndex() {
     try {
-        const sharedRiveFile = await getRiveFile('/charactersAnims.riv');
+        const targets = document.querySelectorAll('.card__image canvas[data-nb]');
+        const canvasIntro = document.querySelector('#canvasIntro');
 
-        createRiveInstance(sharedRiveFile, "canvas01", 'FDW_01_Character');
-        createRiveInstance(sharedRiveFile, "canvas02", 'FDW_02_Character');
-        createRiveInstance(sharedRiveFile, "canvas03", 'FDW_04_Character');
-        createRiveInstance(sharedRiveFile, "canvas04", 'FDW_05_Character');
-        createRiveInstance(sharedRiveFile, "canvas05", 'FDW_01_Character');
-        createRiveInstance(sharedRiveFile, "canvas06", 'FDW_10_Character');
-        createRiveInstance(sharedRiveFile, "canvas07", 'FDW_03_Character');
-        createRiveInstance(sharedRiveFile, "canvas08", 'FDW_06_CharacterA');
-        createRiveInstance(sharedRiveFile, "canvas09", 'FDW_08_Character');
-        createRiveInstance(sharedRiveFile, "canvas10", 'FDW_09_Character');
-        createRiveInstance(sharedRiveFile, "canvas11", 'FDW_07_Character');
+        sharedRiveFile = await getRiveFile('/charactersAnims.riv');
 
-        for (const instance of riveInstances) {
-            instance.play();
+        // Logique de gestion de l'introduction
+        const isIntroNeeded = window.innerWidth > 768 && sessionStorage.getItem('introSeen') !== 'true';
+
+        if (canvasIntro && isIntroNeeded) {
+            const introRiveFile = await getRiveFile('/Load.riv');
+            introRive = new rive.Rive({
+                riveFile: introRiveFile,
+                canvas: canvasIntro,
+                artboard: 'Load',
+                stateMachines: "Music",
+                layout: new rive.Layout({ fit: rive.Fit.Cover, alignment: rive.Alignment.Center }),
+                autoplay: false,
+                onLoad: () => { introRive.resizeDrawingSurfaceToCanvas(); },
+                onLoadError: (err) => { console.error("Erreur chargement RIVE Intro:", err); }
+            });
+
+            const introButton = document.querySelector('.intro__button');
+            const introForcing = document.querySelector('.intro__forcing');
+
+            if (introButton && introForcing) {
+                introButton.addEventListener('click', () => {
+                    introForcing.style.setProperty('display', 'none');
+                    introRive.play();
+                });
+            }
+        }
+
+        // Création des 11 instances de la grille
+        const customLayout = new rive.Layout({ fit: rive.Fit.FitHeight, alignment: rive.Alignment.BottomLeft });
+
+        createRiveInstance(sharedRiveFile, "canvas01", customLayout);
+        for (let i = 2; i <= 11; i++) {
+            createRiveInstance(sharedRiveFile, `canvas${i.toString().padStart(2, '0')}`, defaultLayout);
         }
 
         for (const target of targets) {
@@ -98,8 +131,31 @@ async function startRive() {
         }
 
     } catch (error) {
-        console.error("Erreur lors du chargement du fichier Rive :", error);
+        console.error("Erreur chargement index :", error);
     }
 }
 
-startRive();
+/**
+ * Initialisation de la page de détail (Zoom)
+ */
+async function startRiveZoom() {
+    try {
+        const sharedRiveFile = await getRiveFile('/charactersAnims.riv');
+        createRiveInstance(sharedRiveFile, 'canvas', new rive.Layout({
+            fit: rive.Fit.FitWidth,
+            alignment: rive.Alignment.BottomLeft
+        }));
+    } catch (error) {
+        console.error("Erreur chargement zoom :", error);
+    }
+}
+
+// Point d'entrée : routage basique selon l'URL
+window.addEventListener('DOMContentLoaded', () => {
+    const currentLink = window.location.pathname;
+    if (currentLink === '/index.html' || currentLink === '/index.html/' || currentLink === '/') {
+        startRiveIndex();
+    } else {
+        startRiveZoom();
+    }
+});

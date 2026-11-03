@@ -1,0 +1,360 @@
+:root {
+    /* --- Couleurs Thème Clair (Living) --- */
+    --Blanke-White-Living: hsl(0, 100%, 99%);
+    --Noer-Dark-10-Living: #fbfbfb;
+    --Noer-Dark-20-Living: #A6A6A6;
+    --Rodje-Red-100-Living: #EB0A0A;
+    --text-color: #141414;
+
+    /* --- Piles de Polices (Font Stacks) --- */
+    --font-general: 'GeneralSans-Regular', sans-serif;
+    --font-general-bold: 'GeneralSans-Bold', sans-serif;
+    --font-general-light: 'GeneralSans-Light', sans-serif;
+    --font-branch: 'branchregular', serif;
+
+    /* --- Maquette de référence pour le calcul fluide --- */
+    --vw-ref: 1800;
+}
+
+:root.dark-theme {
+    /* --- Couleurs Thème Sombre --- */
+    --Blanke-White-Living: #141414;
+    --Noer-Dark-10-Living: #151515;
+    --Noer-Dark-20-Living: #3A3A3A;
+    --Rodje-Red-100-Living: #53EBEB;
+    --text-color: #fff;
+}
+
+/* ==========================================================================
+   RESET TEXTE & ÉLÉMENTS DE BASE
+   ========================================================================== */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+a,
+span,
+li,
+blockquote,
+figcaption,
+label,
+input,
+textarea,
+button {
+    margin: 0;
+    padding: 0;
+    font-size: inherit;
+    font-weight: 400;
+    font-family: var(--font-general);
+    color: inherit;
+    text-decoration: none;
+    list-style: none;
+}
+
+/* Transition globale pour adoucir le basculement Dark Mode */
+body,
+section,
+div,
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+a,
+span,
+button,
+svg,
+path {
+    transition: background-color 1.5s ease-in-out,
+        color 1.5s ease-in-out,
+        border-color 1.5s ease-in-out;
+}
+
+button {
+    background: none;
+    border: none;
+}
+
+ul,
+ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+img {
+    display: block;
+}
+
+body {
+    margin: 0;
+    cursor: none;
+    /* Masque le curseur par défaut pour laisser place au personnalisé */
+}
+
+/* ==========================================================================
+   CURSEUR PERSONNALISÉ
+   ========================================================================== */
+
+.cursor__inner,
+.cursor__outer,
+.cursor__label {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    border-radius: 100%;
+    translate: -50% -50%;
+    /* Permet de centrer les cercles parfaitement sur le point de la souris */
+    pointer-events: none;
+    /* Empêche le curseur de bloquer les clics et événements survolés */
+    mix-blend-mode: difference;
+    /* Inverse la couleur du curseur selon l'arrière-plan */
+}
+
+.cursor__inner {
+    width: 8px;
+    height: 8px;
+    background: #fff;
+}
+
+.cursor__outer {
+    width: 32px;
+    height: 32px;
+    background: transparent;
+    border: 1px solid #fff;
+}
+
+/* ==========================================================================
+   TYPOGRAPHIE FLUIDE (DESIGN SYSTEM)
+   ========================================================================== */
+
+/* --- Éléments standards de texte --- */
+p,
+a {
+    font-size: clamp(14px, calc(100vw / (var(--vw-ref) / 16)), 24px);
+    line-height: 1.5;
+}
+
+.small {
+    font-size: clamp(10px, calc(100vw / (var(--vw-ref) / 9)), 16px);
+    line-height: 1.5;
+}
+
+a,
+button {
+    cursor: none;
+    /* Double sécurité pour s'assurer que le pointeur natif ne réapparaît pas */
+}
+
+/* --- Titres H1 --- */
+.h1-general {
+    font-family: var(--font-general);
+    font-size: clamp(64px, calc(100vw / (var(--vw-ref) / 278)), 350px);
+    line-height: 0.9;
+    letter-spacing: 5%;
+}
+
+.h1-branch {
+    font-family: var(--font-branch);
+    font-size: clamp(64px, calc(100vw / (var(--vw-ref) / 278)), 350px);
+    line-height: 0.9;
+    letter-spacing: 5%;
+}
+
+/* --- Titres H2 --- */
+.h2-general {
+    font-family: var(--font-general);
+    font-size: clamp(42px, calc(100vw / (var(--vw-ref) / 157)), 200px);
+    line-height: 0.94;
+    letter-spacing: 5%;
+}
+
+.h2-branch {
+    font-family: var(--font-branch);
+    font-size: clamp(42px, calc(100vw / (var(--vw-ref) / 157)), 200px);
+    line-height: 0.94;
+    letter-spacing: 5%;
+}
+
+/* --- Titres H3 --- */
+.h3-general {
+    font-family: var(--font-general);
+    font-size: clamp(28px, calc(100vw / (var(--vw-ref) / 89)), 120px);
+    line-height: 1.05;
+    letter-spacing: 5%;
+}
+
+.h3-branch {
+    font-family: var(--font-branch);
+    font-size: clamp(28px, calc(100vw / (var(--vw-ref) / 89)), 120px);
+    line-height: 1.05;
+    letter-spacing: 5%;
+}
+
+/* --- Titres H4 --- */
+.h4-general {
+    font-family: var(--font-general);
+    font-size: clamp(20px, calc(100vw / (var(--vw-ref) / 50)), 70px);
+    line-height: 1.15;
+    letter-spacing: 5%;
+}
+
+.h4-branch {
+    font-family: var(--font-branch);
+    font-size: clamp(20px, calc(100vw / (var(--vw-ref) / 50)), 70px);
+    line-height: 1.15;
+    letter-spacing: 5%;
+}
+
+/* --- Titres H5 --- */
+.h5-general {
+    font-family: var(--font-general);
+    font-size: clamp(16px, calc(100vw / (var(--vw-ref) / 28)), 40px);
+    line-height: 1.3;
+    letter-spacing: 5%;
+}
+
+.h5-branch {
+    font-family: var(--font-branch);
+    font-size: clamp(16px, calc(100vw / (var(--vw-ref) / 28)), 40px);
+    line-height: 1.3;
+    letter-spacing: 5%;
+}
+
+/* --- Paragraphes de contenu --- */
+.body-general {
+    font-family: var(--font-general);
+    font-size: clamp(14px, calc(100vw / (var(--vw-ref) / 16)), 24px);
+    line-height: 1.5;
+    letter-spacing: 5%;
+}
+
+.body-branch {
+    font-family: var(--font-branch);
+    font-size: clamp(14px, calc(100vw / (var(--vw-ref) / 16)), 24px);
+    line-height: 1.5;
+    letter-spacing: 5%;
+}
+
+/* --- Petites Légendes / Annotations --- */
+.annot-bold-general {
+    font-family: var(--font-general-bold);
+    font-size: clamp(10px, calc(100vw / (var(--vw-ref) / 9)), 16px);
+    line-height: 1.5;
+    letter-spacing: 5%;
+}
+
+.annot-regular-general {
+    font-family: var(--font-general);
+    font-size: clamp(10px, calc(100vw / (var(--vw-ref) / 9)), 16px);
+    line-height: 1.5;
+    letter-spacing: 5%;
+}
+
+.annot-branch {
+    font-family: var(--font-branch);
+    font-size: clamp(10px, calc(100vw / (var(--vw-ref) / 9)), 16px);
+    line-height: 1.5;
+    letter-spacing: 5%;
+}
+
+/* ==========================================================================
+   NAVIGATION
+   ========================================================================== */
+
+nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 80;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    /* Hauteur proportionnelle à la grille typographique */
+    height: calc(100vw / 24 * (128 / 72));
+    padding: 0 calc(100vw / 24);
+    padding-bottom: 1px;
+
+    color: var(--Rodje-Red-100-Living);
+    background: var(--Blanke-White-Living);
+
+    /* Concaténation des règles de transition (Structurelle et Couleur de thème) */
+    transition: background-color 1.5s ease-in-out,
+        color 1.5s ease-in-out,
+        border-color 1.5s ease-in-out,
+        height .3s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity .3s cubic-bezier(0.22, 1, 0.36, 1);
+
+    .logo {
+        max-height: 100%;
+        width: 10%;
+
+        svg {
+            fill: var(--Rodje-Red-100-Living);
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+        }
+    }
+
+    ul {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: calc(100vw / 24);
+    }
+}
+
+/* Bordure inférieure de la navigation */
+nav::after {
+    content: "";
+    position: absolute;
+    top: calc(100% - 1px);
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--Noer-Dark-20-Living);
+}
+
+/* ==========================================================================
+   MEDIA QUERIES (RESPONSIVE MOBILE)
+   ========================================================================== */
+
+@media (max-width: 768px) {
+    :root {
+        --vw-ref: 393;
+        /* Ajustement du dénominateur pour un viewport mobile générique */
+    }
+
+    /* Désactivation complète du curseur personnalisé sur les écrans tactiles */
+    .cursor__inner,
+    .cursor__outer,
+    .cursor__label {
+        display: none;
+    }
+
+    /* Réduction corrective des titres spécifiques sur mobile */
+    .h2-branch {
+        font-family: var(--font-branch);
+        font-size: clamp(20px, calc(100vw / (var(--vw-ref) / 50)), 70px);
+        line-height: 1.15;
+        letter-spacing: 5%;
+    }
+
+    nav {
+        height: 10vh;
+        /* Passage à une unité figée pour simplifier le layout mobile */
+        padding: 0 1vw;
+        padding-bottom: 1px;
+    }
+}
