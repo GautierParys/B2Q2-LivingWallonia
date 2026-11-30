@@ -10,7 +10,7 @@
 
 ---
 
-## ✨ Le Concept
+## Le Concept
 
 Le site est conçu comme une montée le long des différents étages de la fresque murale :
 
@@ -21,7 +21,7 @@ Le site est conçu comme une montée le long des différents étages de la fresq
 
 ---
 
-## 🏛️ Personnages
+## Personnages
 
 - **LVL 04 — Top Floor** : Murielle Sarkany (championne du monde d'escalade).
 - **LVL 03 — Third Suite** : Blanche de Namur (Reine de Suède et Norvège).
@@ -36,7 +36,7 @@ Le site est conçu comme une montée le long des différents étages de la fresq
 
 ---
 
-## 🛠️ Stack Technique
+## Stack Technique
 
 - **Bundler & Build Tool** : [Vite](https://vitejs.dev/)
 - **Moteur d'animation 2D/3D** : [@rive-app/webgl2](https://www.npmjs.com/package/@rive-app/webgl2)
@@ -45,7 +45,7 @@ Le site est conçu comme une montée le long des différents étages de la fresq
 
 ---
 
-## 🚀 Installation & Lancement local
+## Installation & Lancement local
 
 ### Prérequis
 - [Node.js](https://nodejs.org/) (version 20+ recommandée)
@@ -69,6 +69,7 @@ npm run build
 
 ---
 
-## 👤 Auteur
+## Auteur
 
-- **Gautier Parys** — [Portfolio](https://parysgautier.com) / [Behance](https://www.behance.net/gallery/256663385/LIVING-WALLONIA-2026-SHOWCASE)
+- **Gautier Parys** — [Behance](https://www.behance.net/gautierparys)
+- **Pierre Gaillard** — [Behance](https://www.behance.net/impierrepsd)
