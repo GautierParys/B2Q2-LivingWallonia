@@ -41,7 +41,7 @@ Le site est conçu comme une montée le long des différents étages de la fresq
 - **Bundler & Build Tool** : [Vite](https://vitejs.dev/)
 - **Moteur d'animation 2D/3D** : [@rive-app/webgl2](https://www.npmjs.com/package/@rive-app/webgl2)
 - **Transitions de pages** : [@barba/core](https://barba.js.org/)
-- **Architecture Web** : HTML5 sémantique, CSS3 moderne (typographie fluide `clamp()`, variables CSS, responsive design) et JavaScript Vanilla (ES Modules).
+- **Architecture Web** : HTML5, CSS3 et JavaScript Vanilla.
 
 ---
 
