@@ -21,7 +21,7 @@ Le site est conçu comme une montée le long des différents étages de la fresq
 
 ---
 
-## 🏛️ Personnages & Folklore à l'honneur
+## 🏛️ Personnages
 
 - **LVL 04 — Top Floor** : Murielle Sarkany (championne du monde d'escalade).
 - **LVL 03 — Third Suite** : Blanche de Namur (Reine de Suède et Norvège).
